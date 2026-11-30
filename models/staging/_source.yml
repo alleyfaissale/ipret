@@ -1,0 +1,26 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: Zone bronze alimentée par les jobs Talend (copie brute des 9 fichiers CSV du Google Drive, toutes les colonnes en texte).
+    database: ipret
+    schema: bronze
+    tables:
+      - name: type_emprunteur
+        description: Référentiel des types d'emprunteur (fichier TB_TYPE_EMPRUNTEUR.csv)
+      - name: statut_emprunteur
+        description: Référentiel des statuts d'emprunteur (fichier TB_STATUT_EMPRUNTEUR.csv)
+      - name: type_pret
+        description: Référentiel des types de prêt (fichier TB_TYPE_PRET.csv)
+      - name: statut_pret
+        description: Référentiel des statuts de prêt (fichier TB_STATUT_PRET.csv)
+      - name: periodicite_remboursement
+        description: Référentiel des périodicités de remboursement (fichier TB_PERIODICITE_REMBOURSEMENT.csv)
+      - name: mode_remboursement
+        description: Référentiel des modes de remboursement (fichier TB_MODE_REMBOURSEMENT.csv)
+      - name: emprunteur
+        description: Emprunteurs (fichier TB_EMPRUNTEUR.csv, 200 000 lignes)
+      - name: pret
+        description: Prêts accordés (fichier TB_PRET.csv, 502 000 lignes dont 2 000 doublons)
+      - name: remboursement
+        description: Remboursements des prêts (fichier TB_REMBOURSEMENT.csv, 750 500 lignes)

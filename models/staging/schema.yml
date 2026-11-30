@@ -1,0 +1,528 @@
+version: 2
+models:
+- name: _stg_type_emprunteur_deduplicated
+  description: Référentiel type d'emprunteur nettoyé, doublons numérotés (rn)
+  columns:
+  - &id001
+    name: cd_type_emprunteur
+    description: Code du type d'emprunteur (espaces supprimés, majuscules)
+  - &id002
+    name: lb_type_emprunteur
+    description: Libellé du type d'emprunteur (espaces superflus supprimés)
+  - &id003
+    name: rn
+    description: Rang de la ligne parmi les doublons de la même clé (1 = ligne conservée)
+- name: stg_type_emprunteur
+  description: Référentiel type d'emprunteur nettoyé et dédoublonné (une ligne par code)
+  columns:
+  - name: cd_type_emprunteur
+    description: Code du type d'emprunteur
+    data_tests:
+    - unique
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - TE001
+          - TE002
+          - TE003
+          - TE004
+          - TE005
+  - name: lb_type_emprunteur
+    description: Libellé du type d'emprunteur
+    data_tests:
+    - not_null
+- name: stg_type_emprunteur_rejected
+  description: 'Lignes rejetées du référentiel type d''emprunteur (doublons, code ou libellé manquant). Table incrémentale : historique des rejets.'
+  columns:
+  - &id004
+    name: rejection_id
+    description: Identifiant technique du rejet (hash des colonnes)
+    data_tests:
+    - unique
+    - not_null
+  - *id001
+  - *id002
+  - &id007
+    name: rejected_at
+    description: Date et heure du rejet (Europe/Paris)
+  - &id008
+    name: rejected_reason
+    description: Motif du rejet
+- name: _stg_statut_emprunteur_deduplicated
+  description: Référentiel statut d'emprunteur nettoyé, doublons numérotés (rn)
+  columns:
+  - &id005
+    name: cd_statut_emprunteur
+    description: Code du statut d'emprunteur (espaces supprimés, majuscules)
+  - &id006
+    name: lb_statut_emprunteur
+    description: Libellé du statut d'emprunteur (espaces superflus supprimés)
+  - *id003
+- name: stg_statut_emprunteur
+  description: Référentiel statut d'emprunteur nettoyé et dédoublonné (une ligne par code)
+  columns:
+  - name: cd_statut_emprunteur
+    description: Code du statut d'emprunteur
+    data_tests:
+    - unique
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - SE001
+          - SE002
+          - SE003
+          - SE004
+  - name: lb_statut_emprunteur
+    description: Libellé du statut d'emprunteur
+    data_tests:
+    - not_null
+- name: stg_statut_emprunteur_rejected
+  description: 'Lignes rejetées du référentiel statut d''emprunteur (doublons, code ou libellé manquant). Table incrémentale : historique des rejets.'
+  columns:
+  - *id004
+  - *id005
+  - *id006
+  - *id007
+  - *id008
+- name: _stg_type_pret_deduplicated
+  description: Référentiel type de prêt nettoyé, doublons numérotés (rn)
+  columns:
+  - &id009
+    name: cd_type_pret
+    description: Code du type de prêt (espaces supprimés, majuscules)
+  - &id010
+    name: lb_type_pret
+    description: Libellé du type de prêt (espaces superflus supprimés)
+  - *id003
+- name: stg_type_pret
+  description: Référentiel type de prêt nettoyé et dédoublonné (une ligne par code)
+  columns:
+  - name: cd_type_pret
+    description: Code du type de prêt
+    data_tests:
+    - unique
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - TP001
+          - TP002
+          - TP003
+  - name: lb_type_pret
+    description: Libellé du type de prêt
+    data_tests:
+    - not_null
+- name: stg_type_pret_rejected
+  description: 'Lignes rejetées du référentiel type de prêt (doublons, code ou libellé manquant). Table incrémentale : historique des rejets.'
+  columns:
+  - *id004
+  - *id009
+  - *id010
+  - *id007
+  - *id008
+- name: _stg_statut_pret_deduplicated
+  description: Référentiel statut de prêt nettoyé, doublons numérotés (rn)
+  columns:
+  - &id011
+    name: cd_statut_pret
+    description: Code du statut de prêt (espaces supprimés, majuscules)
+  - &id012
+    name: lb_statut_pret
+    description: Libellé du statut de prêt (espaces superflus supprimés)
+  - *id003
+- name: stg_statut_pret
+  description: Référentiel statut de prêt nettoyé et dédoublonné (une ligne par code)
+  columns:
+  - name: cd_statut_pret
+    description: Code du statut de prêt
+    data_tests:
+    - unique
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - SP001
+          - SP002
+          - SP003
+  - name: lb_statut_pret
+    description: Libellé du statut de prêt
+    data_tests:
+    - not_null
+- name: stg_statut_pret_rejected
+  description: 'Lignes rejetées du référentiel statut de prêt (doublons, code ou libellé manquant). Table incrémentale : historique des rejets.'
+  columns:
+  - *id004
+  - *id011
+  - *id012
+  - *id007
+  - *id008
+- name: _stg_periodicite_remboursement_deduplicated
+  description: Référentiel périodicité de remboursement nettoyé, doublons numérotés (rn)
+  columns:
+  - &id013
+    name: cd_periodicite_remboursement
+    description: Code du périodicité de remboursement (espaces supprimés, majuscules)
+  - &id014
+    name: lb_periodicite_remboursement
+    description: Libellé du périodicité de remboursement (espaces superflus supprimés)
+  - *id003
+- name: stg_periodicite_remboursement
+  description: Référentiel périodicité de remboursement nettoyé et dédoublonné (une ligne par code)
+  columns:
+  - name: cd_periodicite_remboursement
+    description: Code du périodicité de remboursement
+    data_tests:
+    - unique
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - PR001
+          - PR002
+          - PR003
+          - PR004
+  - name: lb_periodicite_remboursement
+    description: Libellé du périodicité de remboursement
+    data_tests:
+    - not_null
+- name: stg_periodicite_remboursement_rejected
+  description: 'Lignes rejetées du référentiel périodicité de remboursement (doublons, code ou libellé manquant). Table incrémentale : historique des rejets.'
+  columns:
+  - *id004
+  - *id013
+  - *id014
+  - *id007
+  - *id008
+- name: _stg_mode_remboursement_deduplicated
+  description: Référentiel mode de remboursement nettoyé, doublons numérotés (rn)
+  columns:
+  - &id015
+    name: cd_mode_remboursement
+    description: Code du mode de remboursement (espaces supprimés, majuscules)
+  - &id016
+    name: lb_mode_remboursement
+    description: Libellé du mode de remboursement (espaces superflus supprimés)
+  - *id003
+- name: stg_mode_remboursement
+  description: Référentiel mode de remboursement nettoyé et dédoublonné (une ligne par code)
+  columns:
+  - name: cd_mode_remboursement
+    description: Code du mode de remboursement
+    data_tests:
+    - unique
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - MR001
+          - MR002
+          - MR003
+          - MR004
+  - name: lb_mode_remboursement
+    description: Libellé du mode de remboursement
+    data_tests:
+    - not_null
+- name: stg_mode_remboursement_rejected
+  description: 'Lignes rejetées du référentiel mode de remboursement (doublons, code ou libellé manquant). Table incrémentale : historique des rejets.'
+  columns:
+  - *id004
+  - *id015
+  - *id016
+  - *id007
+  - *id008
+- name: _stg_emprunteur_deduplicated
+  description: Emprunteurs nettoyés (dates, montants, codes, valeurs manquantes), doublons numérotés (rn)
+  columns:
+  - &id017
+    name: id_emprunteur
+    description: Identifiant de l'emprunteur
+  - &id018
+    name: lb_civilite
+    description: Civilité (M. / Mme). N/A, NULL, - et vide deviennent NULL
+  - &id019
+    name: lb_nom
+    description: Nom, espaces superflus supprimés
+  - &id020
+    name: lb_prenom
+    description: Prénom, espaces superflus supprimés
+  - &id021
+    name: dt_naissance
+    description: Date de naissance
+  - &id022
+    name: lb_email
+    description: Adresse e-mail en minuscules (NULL si absente)
+  - &id023
+    name: cd_postal
+    description: Code postal (NULL si absent)
+  - &id024
+    name: cd_type_emprunteur
+    description: Code du type d'emprunteur
+  - &id025
+    name: cd_statut_emprunteur
+    description: Code du statut d'emprunteur
+  - *id003
+- name: stg_emprunteur
+  description: Emprunteurs valides, une ligne par identifiant
+  columns:
+  - name: id_emprunteur
+    description: Identifiant de l'emprunteur
+    data_tests:
+    - unique
+    - not_null
+  - name: lb_civilite
+    description: Civilité (M. / Mme). N/A, NULL, - et vide deviennent NULL
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - M.
+          - Mme
+  - name: lb_nom
+    description: Nom, espaces superflus supprimés
+    data_tests:
+    - not_null
+  - name: lb_prenom
+    description: Prénom, espaces superflus supprimés
+    data_tests:
+    - not_null
+  - name: dt_naissance
+    description: Date de naissance
+    data_tests:
+    - not_null
+  - name: lb_email
+    description: Adresse e-mail en minuscules (NULL si absente)
+  - name: cd_postal
+    description: Code postal (NULL si absent)
+  - name: cd_type_emprunteur
+    description: Code du type d'emprunteur
+  - name: cd_statut_emprunteur
+    description: Code du statut d'emprunteur
+- name: stg_emprunteur_rejected
+  description: Emprunteurs rejetés à la staging (doublons, valeurs invalides ou manquantes). Table incrémentale.
+  columns:
+  - *id004
+  - *id017
+  - *id018
+  - *id019
+  - *id020
+  - *id021
+  - *id022
+  - *id023
+  - *id024
+  - *id025
+  - *id007
+  - *id008
+- name: _stg_pret_deduplicated
+  description: Prêts nettoyés (dates, montants, codes, valeurs manquantes), doublons numérotés (rn)
+  columns:
+  - &id026
+    name: id_pret
+    description: Identifiant du prêt
+  - &id027
+    name: dt_pret
+    description: Date du prêt (5 formats de date harmonisés)
+  - &id028
+    name: mt_pret
+    description: Montant emprunté en euros (espaces, virgule et symbole € nettoyés)
+  - &id029
+    name: nb_duree_remboursement
+    description: Durée de remboursement en mois
+  - &id030
+    name: tx_interet_pret
+    description: Taux d'intérêt annuel en % (0,73 / 0.73 / 0,73 % harmonisés)
+  - &id031
+    name: cd_type_pret
+    description: Code du type de prêt
+  - &id032
+    name: id_emprunteur
+    description: Identifiant de l'emprunteur
+  - &id033
+    name: cd_statut_pret
+    description: Code du statut du prêt
+  - &id034
+    name: cd_periodicite_remboursement
+    description: Code de la périodicité de remboursement
+  - *id003
+- name: stg_pret
+  description: Prêts valides, une ligne par identifiant
+  columns:
+  - name: id_pret
+    description: Identifiant du prêt
+    data_tests:
+    - unique
+    - not_null
+  - name: dt_pret
+    description: Date du prêt (5 formats de date harmonisés)
+    data_tests:
+    - not_null
+  - name: mt_pret
+    description: Montant emprunté en euros (espaces, virgule et symbole € nettoyés)
+    data_tests:
+    - not_null
+  - name: nb_duree_remboursement
+    description: Durée de remboursement en mois
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - 12
+          - 24
+          - 36
+          - 48
+          - 60
+          - 72
+          - 84
+          - 96
+          - 120
+          - 180
+          - 240
+          - 300
+          quote: false
+  - name: tx_interet_pret
+    description: Taux d'intérêt annuel en % (0,73 / 0.73 / 0,73 % harmonisés)
+    data_tests:
+    - not_null
+    - dbt_utils.accepted_range:
+        arguments:
+          min_value: 0
+          max_value: 20
+  - name: cd_type_pret
+    description: Code du type de prêt
+  - name: id_emprunteur
+    description: Identifiant de l'emprunteur
+    data_tests:
+    - not_null
+  - name: cd_statut_pret
+    description: Code du statut du prêt
+  - name: cd_periodicite_remboursement
+    description: Code de la périodicité de remboursement
+- name: stg_pret_rejected
+  description: Prêts rejetés à la staging (doublons, valeurs invalides ou manquantes). Table incrémentale.
+  columns:
+  - *id004
+  - *id026
+  - *id027
+  - *id028
+  - *id029
+  - *id030
+  - *id031
+  - *id032
+  - *id033
+  - *id034
+  - *id007
+  - *id008
+- name: _stg_remboursement_deduplicated
+  description: Remboursements nettoyés (dates, montants, codes, valeurs manquantes), doublons numérotés (rn)
+  columns:
+  - &id035
+    name: id_remboursement
+    description: Identifiant du remboursement
+  - &id036
+    name: dt_remboursement
+    description: Date du remboursement (5 formats harmonisés)
+  - &id037
+    name: mt_rembourse
+    description: Montant total remboursé en euros
+  - &id038
+    name: mt_capital_paye
+    description: Part de capital remboursée
+  - &id039
+    name: mt_interet_paye
+    description: Part d'intérêts payée
+  - &id040
+    name: cd_mode_remboursement
+    description: Code du mode de remboursement
+  - &id041
+    name: id_pret
+    description: Identifiant du prêt remboursé
+  - *id003
+- name: stg_remboursement
+  description: Remboursements valides, une ligne par identifiant
+  columns:
+  - name: id_remboursement
+    description: Identifiant du remboursement
+    data_tests:
+    - unique
+    - not_null
+  - name: dt_remboursement
+    description: Date du remboursement (5 formats harmonisés)
+    data_tests:
+    - not_null
+  - name: mt_rembourse
+    description: Montant total remboursé en euros
+    data_tests:
+    - not_null
+  - name: mt_capital_paye
+    description: Part de capital remboursée
+  - name: mt_interet_paye
+    description: Part d'intérêts payée
+  - name: cd_mode_remboursement
+    description: Code du mode de remboursement
+  - name: id_pret
+    description: Identifiant du prêt remboursé
+    data_tests:
+    - not_null
+- name: stg_remboursement_rejected
+  description: Remboursements rejetés à la staging (doublons, valeurs invalides ou manquantes). Table incrémentale.
+  columns:
+  - *id004
+  - *id035
+  - *id036
+  - *id037
+  - *id038
+  - *id039
+  - *id040
+  - *id041
+  - *id007
+  - *id008
+- name: _stg_zone_geographique_deduplicated
+  description: Seed file_zone_geographique nettoyé, doublons numérotés (rn)
+  columns:
+  - &id042
+    name: code_commune_postal
+    description: Code INSEE de la commune
+  - &id043
+    name: lb_commune
+    description: Nom de la commune
+  - &id044
+    name: code_postal
+    description: Code postal sur 5 caractères
+  - &id045
+    name: code_departement
+    description: Code du département (2 caractères, 2A/2B pour la Corse)
+  - &id046
+    name: lb_departement
+    description: Nom du département
+  - &id047
+    name: code_region
+    description: Code de la région
+  - &id048
+    name: lb_region
+    description: Nom de la région
+  - *id003
+- name: stg_zone_geographique
+  description: Référentiel géographique (commune, code postal, département, région) issu du seed
+  columns:
+  - *id042
+  - *id043
+  - *id044
+  - *id045
+  - *id046
+  - *id047
+  - *id048
+- name: stg_zone_geographique_rejected
+  description: Lignes rejetées du seed géographique. Table incrémentale.
+  columns:
+  - *id004
+  - *id042
+  - *id043
+  - *id044
+  - *id045
+  - *id046
+  - *id047
+  - *id048
+  - *id007
+  - *id008

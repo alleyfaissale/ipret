@@ -1,0 +1,22 @@
+version: 2
+seeds:
+- name: file_zone_geographique
+  description: 'Fichier interne géré par dbt (seed) : référentiel des communes françaises avec code postal, département et région. Sert à rattacher le code postal de l''emprunteur à son département et à
+    sa région.'
+  columns:
+  - name: code_commune_postal
+    description: Code INSEE de la commune
+  - name: nom_commune_postal
+    description: Nom court de la commune
+  - name: code_postal
+    description: Code postal
+  - name: nom_commune_complet
+    description: Nom complet de la commune
+  - name: code_departement
+    description: Code du département
+  - name: nom_departement
+    description: Nom du département
+  - name: code_region
+    description: Code de la région
+  - name: nom_region
+    description: Nom de la région

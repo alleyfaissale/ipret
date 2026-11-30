@@ -1,0 +1,63 @@
+version: 2
+snapshots:
+- name: snap_emprunteur
+  description: Historisation SCD type 2 des emprunteurs (stratégie check). Un changement de nom, e-mail, code postal, type ou statut ferme la version courante et en crée une nouvelle.
+  columns:
+  - name: id_emprunteur
+    description: Identifiant de l'emprunteur
+  - name: lb_civilite
+    description: Civilité (M. / Mme). N/A, NULL, - et vide deviennent NULL
+  - name: lb_nom
+    description: Nom, espaces superflus supprimés
+  - name: lb_prenom
+    description: Prénom, espaces superflus supprimés
+  - name: dt_naissance
+    description: Date de naissance
+  - name: lb_email
+    description: Adresse e-mail en minuscules (NULL si absente)
+  - name: cd_postal
+    description: Code postal (NULL si absent)
+  - name: cd_type_emprunteur
+    description: Code du type d'emprunteur
+  - name: cd_statut_emprunteur
+    description: Code du statut d'emprunteur
+  - &id001
+    name: dbt_scd_id
+    description: Identifiant unique de la version (généré par dbt)
+    data_tests:
+    - unique
+    - not_null
+  - &id002
+    name: dbt_updated_at
+    description: Date de prise en compte de la version
+  - &id003
+    name: dbt_valid_from
+    description: Début de validité de la version
+  - &id004
+    name: dbt_valid_to
+    description: Fin de validité de la version (NULL = version courante)
+- name: snap_pret
+  description: Historisation SCD type 2 des prêts (stratégie check). Un changement de statut (En cours, Soldé, Impayé), de montant, de durée, de taux ou de périodicité crée une nouvelle version.
+  columns:
+  - name: id_pret
+    description: Identifiant du prêt
+  - name: dt_pret
+    description: Date du prêt (5 formats de date harmonisés)
+  - name: mt_pret
+    description: Montant emprunté en euros (espaces, virgule et symbole € nettoyés)
+  - name: nb_duree_remboursement
+    description: Durée de remboursement en mois
+  - name: tx_interet_pret
+    description: Taux d'intérêt annuel en % (0,73 / 0.73 / 0,73 % harmonisés)
+  - name: cd_type_pret
+    description: Code du type de prêt
+  - name: id_emprunteur
+    description: Identifiant de l'emprunteur
+  - name: cd_statut_pret
+    description: Code du statut du prêt
+  - name: cd_periodicite_remboursement
+    description: Code de la périodicité de remboursement
+  - *id001
+  - *id002
+  - *id003
+  - *id004

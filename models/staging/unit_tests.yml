@@ -1,0 +1,197 @@
+unit_tests:
+- name: ut_pret_formats_dates_et_montants
+  description: Vérifie que les 5 formats de date, les montants (espaces, virgule, point, €) et les taux (virgule, point, %) sont bien convertis, et que les doublons sont numérotés.
+  model: _stg_pret_deduplicated
+  given:
+  - input: source('bronze', 'pret')
+    rows:
+    - id_pret: '1'
+      dt_pret: 06/01/2016
+      mt_pret: 444 000,00
+      nb_duree_remboursement: '120'
+      tx_interet_pret: 0,73
+      cd_type_pret: TP002
+      id_emprunteur: '1'
+      cd_statut_pret: SP001
+      cd_periodicite_remboursement: PR001
+    - id_pret: '2'
+      dt_pret: '2016-01-12'
+      mt_pret: '18400.00'
+      nb_duree_remboursement: '120'
+      tx_interet_pret: '4.86'
+      cd_type_pret: TP002
+      id_emprunteur: '1'
+      cd_statut_pret: SP001
+      cd_periodicite_remboursement: PR001
+    - id_pret: '3'
+      dt_pret: ' 04/03/2016 '
+      mt_pret: 12 000,00 €
+      nb_duree_remboursement: '120'
+      tx_interet_pret: 1,25 %
+      cd_type_pret: TP002
+      id_emprunteur: '1'
+      cd_statut_pret: SP001
+      cd_periodicite_remboursement: PR001
+    - id_pret: '4'
+      dt_pret: 02/04/16
+      mt_pret: 9 999,99
+      nb_duree_remboursement: '120'
+      tx_interet_pret: 2,10
+      cd_type_pret: TP002
+      id_emprunteur: '1'
+      cd_statut_pret: SP001
+      cd_periodicite_remboursement: PR001
+    - id_pret: '5'
+      dt_pret: 13.05.2016
+      mt_pret: 150000,00
+      nb_duree_remboursement: '120'
+      tx_interet_pret: 3,00
+      cd_type_pret: TP002
+      id_emprunteur: '1'
+      cd_statut_pret: SP001
+      cd_periodicite_remboursement: PR001
+    - id_pret: '6'
+      dt_pret: 14-05-2016
+      mt_pret: 7 500,50
+      nb_duree_remboursement: '120'
+      tx_interet_pret: 0,50
+      cd_type_pret: TP002
+      id_emprunteur: '1'
+      cd_statut_pret: SP001
+      cd_periodicite_remboursement: PR001
+    - id_pret: '7'
+      dt_pret: 15/05/2016
+      mt_pret: 1 000,00
+      nb_duree_remboursement: '120'
+      tx_interet_pret: 1,00
+      cd_type_pret: TP002
+      id_emprunteur: '1'
+      cd_statut_pret: SP001
+      cd_periodicite_remboursement: PR001
+    - id_pret: '7'
+      dt_pret: 15/05/2016
+      mt_pret: 1 000,00
+      nb_duree_remboursement: '120'
+      tx_interet_pret: 1,00
+      cd_type_pret: TP002
+      id_emprunteur: '1'
+      cd_statut_pret: SP001
+      cd_periodicite_remboursement: PR001
+  expect:
+    rows:
+    - id_pret: 1
+      dt_pret: '2016-01-06'
+      mt_pret: 444000.0
+      tx_interet_pret: 0.73
+      rn: 1
+    - id_pret: 2
+      dt_pret: '2016-01-12'
+      mt_pret: 18400.0
+      tx_interet_pret: 4.86
+      rn: 1
+    - id_pret: 3
+      dt_pret: '2016-03-04'
+      mt_pret: 12000.0
+      tx_interet_pret: 1.25
+      rn: 1
+    - id_pret: 4
+      dt_pret: '2016-04-02'
+      mt_pret: 9999.99
+      tx_interet_pret: 2.1
+      rn: 1
+    - id_pret: 5
+      dt_pret: '2016-05-13'
+      mt_pret: 150000.0
+      tx_interet_pret: 3.0
+      rn: 1
+    - id_pret: 6
+      dt_pret: '2016-05-14'
+      mt_pret: 7500.5
+      tx_interet_pret: 0.5
+      rn: 1
+    - id_pret: 7
+      dt_pret: '2016-05-15'
+      mt_pret: 1000.0
+      tx_interet_pret: 1.0
+      rn: 1
+    - id_pret: 7
+      dt_pret: '2016-05-15'
+      mt_pret: 1000.0
+      tx_interet_pret: 1.0
+      rn: 2
+- name: ut_mode_remboursement_nettoyage
+  description: Vérifie la suppression des espaces dans les codes et libellés, et la numérotation des doublons du référentiel.
+  model: _stg_mode_remboursement_deduplicated
+  given:
+  - input: source('bronze', 'mode_remboursement')
+    rows:
+    - cd_mode_remboursement: MR001
+      lb_mode_remboursement: '  Espèces  '
+    - cd_mode_remboursement: 'MR003 '
+      lb_mode_remboursement: Virement
+    - cd_mode_remboursement: MR003
+      lb_mode_remboursement: 'Virement  '
+  expect:
+    rows:
+    - cd_mode_remboursement: MR001
+      lb_mode_remboursement: Espèces
+      rn: 1
+    - cd_mode_remboursement: MR003
+      lb_mode_remboursement: Virement
+      rn: 1
+    - cd_mode_remboursement: MR003
+      lb_mode_remboursement: Virement
+      rn: 2
+- name: ut_emprunteur_valeurs_manquantes
+  description: Vérifie que N/A, NULL, - et vide deviennent NULL pour la civilité, l'e-mail et le code postal.
+  model: _stg_emprunteur_deduplicated
+  given:
+  - input: source('bronze', 'emprunteur')
+    rows:
+    - id_emprunteur: '1'
+      lb_civilite_emprunteur: M.
+      lb_nom_emprunteur: Dupont
+      lb_prenom_emprunteur: Lina
+      dt_naissance_emprunteur: 11/12/1958
+      lb_email_emprunteur: Lina.Dupont@gmail.com
+      cd_postal_emprunteur: '69007'
+      cd_type_emprunteur: TE003
+      cd_statut_emprunteur: SE001
+    - id_emprunteur: '2'
+      lb_civilite_emprunteur: N/A
+      lb_nom_emprunteur: Martin
+      lb_prenom_emprunteur: Paul
+      dt_naissance_emprunteur: 01/02/1990
+      lb_email_emprunteur: 'NULL'
+      cd_postal_emprunteur: '-'
+      cd_type_emprunteur: TE002
+      cd_statut_emprunteur: SE001
+    - id_emprunteur: '3'
+      lb_civilite_emprunteur: ''
+      lb_nom_emprunteur: Le  Bras
+      lb_prenom_emprunteur: Anaïs
+      dt_naissance_emprunteur: 05/06/1985
+      lb_email_emprunteur: ''
+      cd_postal_emprunteur: N/A
+      cd_type_emprunteur: TE001
+      cd_statut_emprunteur: SE002
+  expect:
+    rows:
+    - id_emprunteur: 1
+      lb_civilite: M.
+      lb_nom: Dupont
+      lb_email: lina.dupont@gmail.com
+      cd_postal: '69007'
+      dt_naissance: '1958-12-11'
+    - id_emprunteur: 2
+      lb_civilite: null
+      lb_nom: Martin
+      lb_email: null
+      cd_postal: null
+      dt_naissance: '1990-02-01'
+    - id_emprunteur: 3
+      lb_civilite: null
+      lb_nom: Le Bras
+      lb_email: null
+      cd_postal: null
+      dt_naissance: '1985-06-05'

@@ -1,0 +1,228 @@
+version: 2
+models:
+- name: gold_dim_calendar
+  description: Calendrier exposé à Power BI, limité à la période couverte par les prêts et les remboursements (table gold.dim_calendar)
+  columns:
+  - name: id_dim_calendar
+    description: Clé du jour (AAAAMMJJ)
+    data_tests:
+    - unique
+    - not_null
+  - name: dt_calendar
+    description: Date
+  - name: nb_jour
+    description: Jour du mois
+  - name: lb_jour
+    description: Nom du jour
+  - name: nb_mois
+    description: Numéro du mois
+  - name: lb_mois
+    description: Nom du mois
+  - name: lb_mois_court
+    description: Nom court du mois
+  - name: nb_trimestre
+    description: Trimestre
+  - name: lb_trimestre
+    description: Libellé du trimestre
+  - name: nb_semestre
+    description: Semestre
+  - name: lb_semestre
+    description: Libellé du semestre
+  - name: nb_annee
+    description: Année
+- name: gold_dim_emprunteur
+  description: Emprunteur dénormalisé pour l'analyse (type, statut, département, région) - table gold.dim_emprunteur. Les valeurs manquantes sont remplacées par 'Non renseigné'.
+  columns:
+  - name: id_dim_emprunteur
+    description: Clé technique de la version
+    data_tests:
+    - unique
+    - not_null
+  - name: valid_from
+    description: Début de validité
+  - name: valid_to
+    description: Fin de validité
+  - name: is_current_version
+    description: Version courante (1/0)
+  - name: id_emprunteur
+    description: Identifiant de l'emprunteur
+  - name: lb_civilite
+    description: Civilité
+  - name: lb_nom
+    description: Nom
+  - name: lb_prenom
+    description: Prénom
+  - name: dt_naissance
+    description: Date de naissance
+  - name: nb_age
+    description: Âge actuel en années
+  - name: lb_email
+    description: E-mail
+  - name: cd_type_emprunteur
+    description: Code du type d'emprunteur
+  - name: lb_type_emprunteur
+    description: Type d'emprunteur
+    data_tests:
+    - not_null
+  - name: cd_statut_emprunteur
+    description: Code du statut
+  - name: lb_statut_emprunteur
+    description: Statut de l'emprunteur
+    data_tests:
+    - not_null
+  - name: cd_postal
+    description: Code postal
+  - name: cd_departement
+    description: Code du département
+  - name: lb_departement
+    description: Département
+    data_tests:
+    - not_null
+  - name: cd_region
+    description: Code de la région
+  - name: lb_region
+    description: Région
+    data_tests:
+    - not_null
+- name: gold_dim_type_pret
+  description: Dimension type de prêt exposée à Power BI (table gold.dim_type_pret)
+  columns:
+  - name: id_dim_type_pret
+    description: Clé technique
+    data_tests:
+    - unique
+    - not_null
+  - name: cd_type_pret
+    description: Code
+  - name: lb_type_pret
+    description: Libellé
+- name: gold_dim_statut_pret
+  description: Dimension statut de prêt exposée à Power BI (table gold.dim_statut_pret)
+  columns:
+  - name: id_dim_statut_pret
+    description: Clé technique
+    data_tests:
+    - unique
+    - not_null
+  - name: cd_statut_pret
+    description: Code
+  - name: lb_statut_pret
+    description: Libellé
+- name: gold_dim_periodicite_remboursement
+  description: Dimension périodicité de remboursement exposée à Power BI (table gold.dim_periodicite_remboursement)
+  columns:
+  - name: id_dim_periodicite_remboursement
+    description: Clé technique
+    data_tests:
+    - unique
+    - not_null
+  - name: cd_periodicite_remboursement
+    description: Code
+  - name: lb_periodicite_remboursement
+    description: Libellé
+- name: gold_dim_mode_remboursement
+  description: Dimension mode de remboursement exposée à Power BI (table gold.dim_mode_remboursement)
+  columns:
+  - name: id_dim_mode_remboursement
+    description: Clé technique
+    data_tests:
+    - unique
+    - not_null
+  - name: cd_mode_remboursement
+    description: Code
+  - name: lb_mode_remboursement
+    description: Libellé
+- name: gold_fact_pret
+  description: Fait prêt exposé à Power BI (table gold.fact_pret)
+  columns:
+  - name: id_pret
+    description: Identifiant du prêt
+    data_tests:
+    - unique
+    - not_null
+  - name: id_dim_calendar
+    description: Clé de la date du prêt
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('gold_dim_calendar')
+          field: id_dim_calendar
+  - name: id_dim_emprunteur
+    description: Clé de l'emprunteur
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('gold_dim_emprunteur')
+          field: id_dim_emprunteur
+  - name: id_dim_type_pret
+    description: Clé du type de prêt
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('gold_dim_type_pret')
+          field: id_dim_type_pret
+  - name: id_dim_statut_pret
+    description: Clé du statut
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('gold_dim_statut_pret')
+          field: id_dim_statut_pret
+  - name: id_dim_periodicite_remboursement
+    description: Clé de la périodicité
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('gold_dim_periodicite_remboursement')
+          field: id_dim_periodicite_remboursement
+  - name: mt_pret
+    description: Montant emprunté (€)
+  - name: nb_duree_remboursement
+    description: Durée en mois
+  - name: tx_interet_pret
+    description: Taux d'intérêt (%)
+  - name: nb_pret
+    description: Compteur de prêts
+- name: gold_fact_remboursement
+  description: Fait remboursement exposé à Power BI (table gold.fact_remboursement)
+  columns:
+  - name: id_remboursement
+    description: Identifiant du remboursement
+    data_tests:
+    - unique
+    - not_null
+  - name: id_pret
+    description: Identifiant du prêt
+  - name: id_dim_calendar
+    description: Clé de la date
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('gold_dim_calendar')
+          field: id_dim_calendar
+  - name: id_dim_emprunteur
+    description: Clé de l'emprunteur
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('gold_dim_emprunteur')
+          field: id_dim_emprunteur
+  - name: id_dim_mode_remboursement
+    description: Clé du mode
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('gold_dim_mode_remboursement')
+          field: id_dim_mode_remboursement
+  - name: mt_rembourse
+    description: Montant remboursé (€)
+  - name: mt_capital_paye
+    description: Capital (€)
+  - name: mt_interet_paye
+    description: Intérêts (€)
+  - name: nb_remboursement
+    description: Compteur de remboursements

@@ -1,0 +1,442 @@
+version: 2
+models:
+- name: dim_type_emprunteur
+  description: Dimension type d'emprunteur
+  columns:
+  - name: id_dim_type_emprunteur
+    description: Clé technique de la dimension type d'emprunteur
+    data_tests:
+    - unique
+    - not_null
+  - name: cd_type_emprunteur
+    description: Code du type d'emprunteur
+    data_tests:
+    - unique
+    - not_null
+  - name: lb_type_emprunteur
+    description: Libellé du type d'emprunteur
+    data_tests:
+    - not_null
+- name: dim_statut_emprunteur
+  description: Dimension statut d'emprunteur
+  columns:
+  - name: id_dim_statut_emprunteur
+    description: Clé technique de la dimension statut d'emprunteur
+    data_tests:
+    - unique
+    - not_null
+  - name: cd_statut_emprunteur
+    description: Code du statut d'emprunteur
+    data_tests:
+    - unique
+    - not_null
+  - name: lb_statut_emprunteur
+    description: Libellé du statut d'emprunteur
+    data_tests:
+    - not_null
+- name: dim_type_pret
+  description: Dimension type de prêt
+  columns:
+  - name: id_dim_type_pret
+    description: Clé technique de la dimension type de prêt
+    data_tests:
+    - unique
+    - not_null
+  - name: cd_type_pret
+    description: Code du type de prêt
+    data_tests:
+    - unique
+    - not_null
+  - name: lb_type_pret
+    description: Libellé du type de prêt
+    data_tests:
+    - not_null
+- name: dim_statut_pret
+  description: Dimension statut de prêt
+  columns:
+  - name: id_dim_statut_pret
+    description: Clé technique de la dimension statut de prêt
+    data_tests:
+    - unique
+    - not_null
+  - name: cd_statut_pret
+    description: Code du statut de prêt
+    data_tests:
+    - unique
+    - not_null
+  - name: lb_statut_pret
+    description: Libellé du statut de prêt
+    data_tests:
+    - not_null
+- name: dim_periodicite_remboursement
+  description: Dimension périodicité de remboursement
+  columns:
+  - name: id_dim_periodicite_remboursement
+    description: Clé technique de la dimension périodicité de remboursement
+    data_tests:
+    - unique
+    - not_null
+  - name: cd_periodicite_remboursement
+    description: Code du périodicité de remboursement
+    data_tests:
+    - unique
+    - not_null
+  - name: lb_periodicite_remboursement
+    description: Libellé du périodicité de remboursement
+    data_tests:
+    - not_null
+- name: dim_mode_remboursement
+  description: Dimension mode de remboursement
+  columns:
+  - name: id_dim_mode_remboursement
+    description: Clé technique de la dimension mode de remboursement
+    data_tests:
+    - unique
+    - not_null
+  - name: cd_mode_remboursement
+    description: Code du mode de remboursement
+    data_tests:
+    - unique
+    - not_null
+  - name: lb_mode_remboursement
+    description: Libellé du mode de remboursement
+    data_tests:
+    - not_null
+- name: dim_region
+  description: Sous-dimension région (issue du seed)
+  columns:
+  - name: id_dim_region
+    description: Clé technique de la région
+    data_tests:
+    - unique
+    - not_null
+  - name: cd_region
+    description: Code de la région
+    data_tests:
+    - unique
+    - not_null
+  - name: lb_region
+    description: Nom de la région
+- name: dim_departement
+  description: Sous-dimension département, rattachée à sa région
+  columns:
+  - name: id_dim_departement
+    description: Clé technique du département
+    data_tests:
+    - unique
+    - not_null
+  - name: cd_departement
+    description: Code du département
+    data_tests:
+    - unique
+    - not_null
+  - name: lb_departement
+    description: Nom du département
+  - name: id_dim_region
+    description: Clé de la région
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_region')
+          field: id_dim_region
+- name: dim_code_postal
+  description: Sous-dimension code postal, rattachée à son département
+  columns:
+  - name: id_dim_code_postal
+    description: Clé technique du code postal
+    data_tests:
+    - unique
+    - not_null
+  - name: cd_postal
+    description: Code postal
+    data_tests:
+    - unique
+    - not_null
+  - name: nb_communes
+    description: Nombre de communes desservies par ce code postal
+  - name: id_dim_departement
+    description: Clé du département
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_departement')
+          field: id_dim_departement
+- name: dim_calendar
+  description: Dimension calendrier, un jour par ligne du 01/01/2015 au 31/12/2026
+  columns:
+  - name: id_dim_calendar
+    description: Clé du jour au format AAAAMMJJ
+    data_tests:
+    - unique
+    - not_null
+  - name: dt_calendar
+    description: Date
+    data_tests:
+    - unique
+    - not_null
+  - name: nb_jour
+    description: Jour du mois
+  - name: lb_jour
+    description: Nom du jour
+  - name: nb_mois
+    description: Numéro du mois
+  - name: lb_mois
+    description: Nom du mois
+  - name: lb_mois_court
+    description: Nom court du mois
+  - name: nb_trimestre
+    description: Numéro du trimestre
+  - name: lb_trimestre
+    description: Libellé du trimestre (T1 à T4)
+  - name: nb_semestre
+    description: Numéro du semestre
+  - name: lb_semestre
+    description: Libellé du semestre (S1, S2)
+  - name: nb_annee
+    description: Année
+- name: dim_emprunteur
+  description: Dimension emprunteur historisée (SCD type 2), construite sur le snapshot snap_emprunteur
+  columns:
+  - name: id_dim_emprunteur
+    description: Clé technique de la version de l'emprunteur
+    data_tests:
+    - unique
+    - not_null
+  - name: valid_from
+    description: Début de validité de la version
+  - name: valid_to
+    description: Fin de validité (NULL = version courante)
+  - name: is_current_version
+    description: 1 pour la version courante, 0 sinon
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - 0
+          - 1
+          quote: false
+  - name: id_emprunteur
+    description: Identifiant métier de l'emprunteur
+    data_tests:
+    - not_null
+  - name: lb_civilite
+    description: Civilité ('Non renseigné' si absente)
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - M.
+          - Mme
+          - Non renseigné
+  - name: lb_nom
+    description: Nom
+    data_tests:
+    - not_null
+  - name: lb_prenom
+    description: Prénom
+    data_tests:
+    - not_null
+  - name: dt_naissance
+    description: Date de naissance
+    data_tests:
+    - not_null
+  - name: lb_email
+    description: 'Adresse e-mail. Test en avertissement : environ 2 % des emprunteurs n''en ont pas.'
+    data_tests:
+    - not_null:
+        config:
+          severity: warn
+  - name: id_dim_code_postal
+    description: Clé du code postal (NULL si code postal absent)
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_code_postal')
+          field: id_dim_code_postal
+  - name: id_dim_type_emprunteur
+    description: Clé du type d'emprunteur
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_type_emprunteur')
+          field: id_dim_type_emprunteur
+  - name: id_dim_statut_emprunteur
+    description: Clé du statut d'emprunteur
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_statut_emprunteur')
+          field: id_dim_statut_emprunteur
+- name: dim_emprunteur_rejected
+  description: Emprunteurs du snapshot rejetés (type, statut ou code postal inconnu dans les référentiels)
+  columns:
+  - name: id_emprunteur
+    description: Identifiant de l'emprunteur
+  - name: lb_nom
+    description: Nom
+  - name: lb_prenom
+    description: Prénom
+  - name: cd_postal
+    description: Code postal
+  - name: cd_type_emprunteur
+    description: Code du type d'emprunteur
+  - name: cd_statut_emprunteur
+    description: Code du statut d'emprunteur
+  - &id001
+    name: rejected_at
+    description: Date et heure du rejet (Europe/Paris)
+  - &id002
+    name: rejected_reason
+    description: Motif du rejet
+- name: fact_pret
+  description: 'Fait prêt : une ligne par prêt (version courante du snapshot snap_pret)'
+  columns:
+  - name: id_pret
+    description: Identifiant du prêt
+    data_tests:
+    - unique
+    - not_null
+  - name: id_dim_calendar
+    description: Clé de la date du prêt
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_calendar')
+          field: id_dim_calendar
+  - name: id_dim_emprunteur
+    description: Clé de l'emprunteur (version courante)
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_emprunteur')
+          field: id_dim_emprunteur
+  - name: id_dim_type_pret
+    description: Clé du type de prêt
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_type_pret')
+          field: id_dim_type_pret
+  - name: id_dim_statut_pret
+    description: Clé du statut du prêt
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_statut_pret')
+          field: id_dim_statut_pret
+  - name: id_dim_periodicite_remboursement
+    description: Clé de la périodicité
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_periodicite_remboursement')
+          field: id_dim_periodicite_remboursement
+  - name: mt_pret
+    description: Montant emprunté (€)
+    data_tests:
+    - not_null
+  - name: nb_duree_remboursement
+    description: Durée en mois
+    data_tests:
+    - not_null
+  - name: tx_interet_pret
+    description: Taux d'intérêt annuel (%)
+    data_tests:
+    - not_null
+    - dbt_utils.accepted_range:
+        arguments:
+          min_value: 0
+          max_value: 20
+  - name: nb_pret
+    description: Compteur de prêts (toujours 1)
+- name: fact_pret_rejected
+  description: Prêts rejetés au chargement du fait (dimension introuvable)
+  columns:
+  - name: id_pret
+    description: Identifiant du prêt
+  - name: dt_pret
+    description: Date du prêt
+  - name: id_emprunteur
+    description: Identifiant de l'emprunteur
+  - name: cd_type_pret
+    description: Code du type de prêt
+  - name: cd_statut_pret
+    description: Code du statut
+  - name: cd_periodicite_remboursement
+    description: Code de la périodicité
+  - *id001
+  - *id002
+- name: fact_remboursement
+  description: 'Fait remboursement : une ligne par échéance payée'
+  columns:
+  - name: id_remboursement
+    description: Identifiant du remboursement
+    data_tests:
+    - unique
+    - not_null
+  - name: id_pret
+    description: Identifiant du prêt remboursé
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('fact_pret')
+          field: id_pret
+  - name: id_dim_calendar
+    description: Clé de la date du remboursement
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_calendar')
+          field: id_dim_calendar
+  - name: id_dim_emprunteur
+    description: Clé de l'emprunteur (reprise du prêt)
+    data_tests:
+    - not_null
+  - name: id_dim_mode_remboursement
+    description: Clé du mode de remboursement
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_mode_remboursement')
+          field: id_dim_mode_remboursement
+  - name: mt_rembourse
+    description: Montant remboursé (€)
+    data_tests:
+    - not_null
+  - name: mt_capital_paye
+    description: Capital remboursé (€)
+    data_tests:
+    - not_null
+  - name: mt_interet_paye
+    description: Intérêts payés (€)
+    data_tests:
+    - not_null
+  - name: nb_remboursement
+    description: Compteur de remboursements (toujours 1)
+- name: fact_remboursement_rejected
+  description: Remboursements rejetés au chargement du fait (prêt, date ou mode introuvable)
+  columns:
+  - name: id_remboursement
+    description: Identifiant du remboursement
+  - name: dt_remboursement
+    description: Date du remboursement
+  - name: id_pret
+    description: Identifiant du prêt
+  - name: cd_mode_remboursement
+    description: Code du mode de remboursement
+  - *id001
+  - *id002
