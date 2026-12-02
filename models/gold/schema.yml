@@ -218,6 +218,30 @@ models:
         arguments:
           to: ref('gold_dim_mode_remboursement')
           field: id_dim_mode_remboursement
+  - name: id_dim_type_pret
+    description: Clé du type de prêt (reprise du prêt)
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('gold_dim_type_pret')
+          field: id_dim_type_pret
+  - name: id_dim_statut_pret
+    description: Clé du statut du prêt (reprise du prêt)
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('gold_dim_statut_pret')
+          field: id_dim_statut_pret
+  - name: id_dim_periodicite_remboursement
+    description: Clé de la périodicité (reprise du prêt)
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('gold_dim_periodicite_remboursement')
+          field: id_dim_periodicite_remboursement
   - name: mt_rembourse
     description: Montant remboursé (€)
   - name: mt_capital_paye

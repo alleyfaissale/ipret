@@ -1,6 +1,7 @@
 with join_dim as (
     select r.id_remboursement, r.dt_remboursement, r.id_pret, r.cd_mode_remboursement,
            ca.id_dim_calendar, fp.id_dim_emprunteur, mr.id_dim_mode_remboursement,
+           fp.id_dim_type_pret, fp.id_dim_statut_pret, fp.id_dim_periodicite_remboursement,
            r.mt_rembourse, r.mt_capital_paye, r.mt_interet_paye
     from {{ ref('stg_remboursement') }} r
         left outer join {{ ref('dim_calendar') }} ca
@@ -13,6 +14,7 @@ with join_dim as (
 select id_remboursement,
        id_pret,
        id_dim_calendar, id_dim_emprunteur, id_dim_mode_remboursement,
+       id_dim_type_pret, id_dim_statut_pret, id_dim_periodicite_remboursement,
        mt_rembourse,
        mt_capital_paye,
        mt_interet_paye,
