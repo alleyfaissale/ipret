@@ -29,7 +29,7 @@ models:
 
 seeds:
   ipret:
-    +schema: bronze
+    +schema: staging
     file_zone_geographique:
       +delimiter: "|"
       +column_types:
